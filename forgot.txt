@@ -1,0 +1,63 @@
+def forgot_password(request):
+    if request.method == 'POST':
+        email = request.POST.get('email')
+        
+        try:
+            user = User.objects.get(email=email)
+        except User.DoesNotExist:
+            # Handle case where the email is not associated with any user
+            return render(request, 'common/forgot_password.html', {'error': 'Email not found'})
+
+        # Generate password reset token
+        token = default_token_generator.make_token(user)
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+
+        # Create a password reset link
+        reset_url = request.build_absolute_uri(reverse('reset_password', kwargs={'uidb64': uid, 'token': token}))
+
+        # Send the reset link via email
+        subject = 'Password Reset Request'
+        message = render_to_string('common/password_reset_email.html', {
+            'reset_url': reset_url,
+            'user': user,
+        })
+        send_mail(subject, message, settings.DEFAULT_FROM_EMAIL, [user.email])
+
+        return render(request, 'common/forgot_password_done.html')
+
+    return render(request, 'common/forgot_password.html')
+
+
+def reset_password(request, uidb64, token):
+    User = get_user_model()
+    try:
+        # Decode the user ID from the base64 encoded string
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    # Check if the token is valid for the given user
+    if user is not None and default_token_generator.check_token(user, token):
+        if request.method == 'POST':
+            # Get the new password from POST data
+            new_password = request.POST.get('new_password')
+            confirm_password = request.POST.get('confirm_password')
+
+            # Validate the new password and confirmation match
+            if new_password == confirm_password:
+                # Update the user's password manually
+                user.password = make_password(new_password)
+                user.save()
+
+                # Redirect to a success page or login page
+                return redirect(index)
+            else:
+                # Passwords do not match error
+                return render(request, 'reset_password.html', {
+                    'error': 'Passwords do not match',
+                })
+        return render(request, 'common/reset_password.html')
+    else:
+        # Invalid token or user not found
+        return render(request, 'common/forgot_password.html')
