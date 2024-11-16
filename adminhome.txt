@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <a href="{% url 'logout'  %}">logout</a>
+    <br>
+    <br>
+    <a href="{% url 'addcategory' %}">addcattegory</a>
+    <br>
+    <br>
+    <a href="{% url 'addbook1'  %}">addbook</a>
+    <br>
+    <br>
+    <a href="{% url 'viewbook' %}">viewbook</a>
+    <br>
+    <br>
+    <a href="{% url 'librarianview' %}">history</a>
+    <br>
+    <br>
+    <a href="{% url 'returnbookview'  %}">bookview</a>
+    <br>
+    <br>
+    <a href="{% url 'password' %}">password_change</a>
+    
+
+</body>
+</html>
